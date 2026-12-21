@@ -47,3 +47,26 @@
   .app-footer{padding-bottom:8px;font-size:8px}
   .toast{left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));text-align:center}
 }
+
+/* Network receiver directory */
+.network-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:0 0 14px}
+.network-search{display:grid;gap:7px;flex:1;max-width:560px;color:#71899b;font:8px var(--mono);letter-spacing:1px}
+.network-search input{width:100%;min-height:42px;padding:10px 12px;border:1px solid #344555;border-radius:5px;background:#0d151e;color:#e7edf3;font:12px var(--sans)}
+.network-counts{display:flex;gap:12px;flex-wrap:wrap;color:#8da0af;font:9px var(--mono)}
+.network-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.network-card{min-width:0;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:7px}
+.network-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.network-card-head strong{font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.network-card-head .state-badge{white-space:nowrap;color:#a7d9c0;border-color:#315c4b}
+.network-location,.network-antenna{margin:7px 0;color:#8fa1b0;font-size:10px;line-height:1.5}
+.network-meta{display:grid;gap:5px;padding:10px 0;border-top:1px solid #202d3a;border-bottom:1px solid #202d3a;color:#8194a4;font:9px var(--mono);overflow-wrap:anywhere}
+.network-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.network-actions a{display:inline-flex;align-items:center;text-decoration:none}
+.network-actions span{color:#728697;font-size:9px;text-align:right}
+.network-providers{margin-top:14px;padding-bottom:12px}
+.provider-row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:13px 16px;border-bottom:1px solid #202d3a}
+.provider-row strong{font-size:11px}.provider-row p{margin:5px 0 0;color:#8194a4;font-size:10px;line-height:1.5}
+.provider-row .state-badge{white-space:nowrap}
+.network-providers>.footnote{padding:0 16px}
+@media(max-width:900px){.network-directory{grid-template-columns:1fr}.network-toolbar{align-items:stretch;flex-direction:column}.network-search{max-width:none}.network-counts{justify-content:space-between}}
+@media(max-width:520px){.network-card-head{flex-direction:column}.network-actions{align-items:flex-start;flex-direction:column}.network-actions span{text-align:left}.provider-row{flex-direction:column}}

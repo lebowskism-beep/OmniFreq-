@@ -34,6 +34,10 @@ python native/omnifreq_service.py
 
 If SoapySDR's Python bindings are unavailable in your environment, the runtime checker will report that explicitly. Do not treat a command-line device listing alone as proof the browser stream is working.
 
+## Network receivers
+
+OmniFreq includes a policy-aware public KiwiSDR directory browser using the AetherSDR HTTPS mirror. It excludes offline, flagged, external-API-disabled and external-API-unknown receivers. The current milestone discovers stations and opens their operator-hosted browser interface; native in-app streaming adapters are the next step. See [network receiver architecture](docs/NETWORK_RECEIVERS.md).
+
 ## Android phone status
 
 The hosted interface is responsive and can be opened on Android, but the current native receiver bridge is Windows-only. On a phone, `127.0.0.1` refers to the phone itself, not a Windows PC elsewhere on the network. The app therefore does not claim that a desktop-connected SDR is reachable from Android.
