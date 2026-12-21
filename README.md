@@ -34,6 +34,12 @@ python native/omnifreq_service.py
 
 If SoapySDR's Python bindings are unavailable in your environment, the runtime checker will report that explicitly. Do not treat a command-line device listing alone as proof the browser stream is working.
 
+## Android phone status
+
+The hosted interface is responsive and can be opened on Android, but the current native receiver bridge is Windows-only. On a phone, `127.0.0.1` refers to the phone itself, not a Windows PC elsewhere on the network. The app therefore does not claim that a desktop-connected SDR is reachable from Android.
+
+Direct Android reception is a separate engineering milestone: it requires Android USB-host permission handling, a compatible SDR driver or native library, and a phone-local acquisition service. A phone's built-in FM feature, where present, is not a general-purpose wideband SDR. Until that Android receiver adapter exists and is tested with physical hardware, the phone UI provides the RF workspace and engineering tools but does not claim live reception.
+
 ## Architecture
 
 - Vercel hosts the UI only.

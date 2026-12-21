@@ -4,3 +4,46 @@
 @media(max-width:720px){.sidebar{width:60px;padding:17px 7px}.brand{padding:0 8px 25px}.brand>span:last-child,.nav-label,.nav-item:not(.active){font-size:0}.brand-mark{font-size:23px}.nav-item{font-size:0;padding:12px 10px;justify-content:center}.nav-item span{font-size:17px}.sidebar-foot{display:none}.service-indicator{font-size:0;justify-content:center;padding:13px 0}.main-area{margin-left:60px;width:calc(100% - 60px);padding:0 12px 16px}.topbar{height:52px}.mode-pill{font-size:0}.mode-pill i{margin:0}.page-heading{align-items:flex-start;flex-direction:column}.heading-actions{width:100%}.heading-actions .button{flex:1}.status-strip{grid-template-columns:1fr 1fr}.status-cell{border-bottom:1px solid #243342}.status-cell:nth-child(2n){border-right:0}.status-cell:last-child{border-bottom:0}.control-grid,.lab-grid{grid-template-columns:1fr}.scan-panel{grid-column:auto}.spectrum-wrap{height:175px}.waterfall-panel canvas{height:150px}.panel-tools{gap:5px}.panel-tools .legend{display:none}.card-grid{grid-template-columns:1fr 1fr}.notice-card{align-items:flex-start;flex-wrap:wrap}.notice-card .state-badge{margin-left:40px}.table-head,.table-row{grid-template-columns:1fr 1fr 1fr}.table-head span:nth-child(4),.table-row span:nth-child(3){display:none}.explorer-summary{gap:15px;justify-content:space-between}.app-footer{gap:10px;flex-direction:column}.recording-row{flex-wrap:wrap}.recording-row .state-badge{margin-left:50px}}
 /* Live hardware build */
 .live-app .notice-card{margin-bottom:15px}.live-app .notice-card .state-badge{color:#d8b87c}.live-app .control-panel>.button{margin:14px 16px 0;width:calc(100% - 32px)}.live-app .waterfall-panel{margin:14px 0}.live-app .waterfall-panel canvas{height:185px}.live-app .device-list{padding:14px;display:grid;gap:9px}.live-app .device-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 14px;align-items:center;padding:15px;background:#121e28;border:1px solid #2a3a49;border-radius:6px}.live-app .device-card strong{font-size:12px;color:#dce7ee}.live-app .device-card span{font:9px var(--mono);color:#8195a6;grid-column:1}.live-app .device-card button{grid-column:2;grid-row:1/3}.live-app .capabilities-panel pre{margin:0;padding:16px;max-height:300px;overflow:auto;color:#9eb3c2;font:10px/1.6 var(--mono);white-space:pre-wrap;word-break:break-word}.live-app .empty-workspace{min-height:210px}.live-app .status-cell strong{overflow-wrap:anywhere}.live-app #start-btn:disabled,.live-app #stop-btn:disabled,.live-app #apply-btn:disabled{opacity:.4;cursor:not-allowed}.live-app .signal-metrics strong{overflow-wrap:anywhere}@media(max-width:720px){.live-app .device-card{grid-template-columns:1fr}.live-app .device-card button{grid-column:1;grid-row:auto}.live-app .device-card span{grid-column:1}.live-app .waterfall-panel canvas{height:145px}}
+
+/* Phone-first workspace: bottom navigation, full-width receiver and touch targets. */
+.phone-info{display:flex;align-items:flex-start;gap:12px;padding:14px;margin:0 0 14px;background:#17232d;border:1px solid #395064;border-radius:7px}
+.phone-info-icon{flex:0 0 24px;color:var(--cyan);font-size:20px;line-height:1.2}
+.phone-info strong{display:block;font-size:12px;color:#dceaf2}
+.phone-info p{margin:5px 0 0;color:#9aabba;font-size:10px;line-height:1.6}
+@media(max-width:900px) and (pointer:coarse){
+  .app-shell{display:block;min-height:100dvh}
+  .sidebar{inset:auto 0 0;width:100%;height:68px;min-height:68px;padding:5px 8px calc(5px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid #263746;display:block;background:#0d141df5;backdrop-filter:blur(12px)}
+  .brand,.sidebar-bottom,.nav-label{display:none}
+  .sidebar nav{height:100%;display:flex;align-items:stretch;justify-content:space-around;gap:3px}
+  .sidebar .nav-item,.sidebar .nav-item:not(.active){min-width:0;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:5px 2px;border-radius:5px;font-size:9px;line-height:1.1;white-space:nowrap}
+  .sidebar .nav-item span{width:auto;font-size:17px;line-height:1}
+  .main-area{margin:0;width:100%;padding:0 12px calc(86px + env(safe-area-inset-bottom));}
+  .topbar{height:48px}
+  .top-actions{gap:8px}
+  .mode-pill{font-size:8px;padding:5px 6px}
+  .mode-pill i{margin-right:4px}
+  .view{padding-top:18px}
+  .page-heading{gap:12px;margin-bottom:16px}
+  h1{font-size:24px}
+  .page-heading p{font-size:11px;line-height:1.5}
+  .status-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .status-cell{min-width:0;padding:10px}
+  .status-cell strong{font-size:10px}
+  .spectrum-wrap{height:190px;padding-left:34px}
+  .live-app .waterfall-panel canvas{height:150px}
+  .control-grid,.lab-grid{grid-template-columns:minmax(0,1fr)}
+  .control-row{gap:8px}
+  .range-wrap{min-width:0}
+  .range-wrap input{width:min(34vw,130px)}
+  .control-row select{max-width:52%}
+  .frequency-input input,.text-input,.control-row select{font-size:16px}
+  .button{min-height:42px}
+  .notice-card{gap:10px;padding:13px}
+  .notice-card p{font-size:10px;line-height:1.5}
+  .live-app .device-card{grid-template-columns:minmax(0,1fr);gap:9px}
+  .live-app .device-card button{grid-column:1;grid-row:auto;width:100%;min-height:42px}
+  .plugin-card{align-items:flex-start;gap:12px;flex-direction:column}
+  .plugin-card .state-badge{white-space:normal}
+  .app-footer{padding-bottom:8px;font-size:8px}
+  .toast{left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));text-align:center}
+}
