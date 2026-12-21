@@ -21,7 +21,9 @@ const checks=[
  ['Kiwi adapter uses secure WebSocket only',kiwi.includes("u.protocol='wss:'")&&!kiwi.includes("'ws:'")],
  ['Kiwi adapter requests receive-only uncompressed audio',kiwi.includes('SET compression=0')&&kiwi.includes('SET auth t=kiwi')],
  ['Kiwi adapter parses binary MSG handshake frames',kiwi.includes("tag==='MSG'")&&kiwi.includes('handleText(new TextDecoder()')],
- ['Kiwi audio is not mislabeled as raw IQ',kiwi.includes('demodulated audio')&&docs.includes('not raw IQ')],
+ ['Kiwi audio buffer uses negotiated 44.1 kHz output rate',kiwi.includes('sampleRate=44100')&&kiwi.includes("out=44100")],
+ ['stale WebSocket close events cannot clear a newer session',kiwi.includes('if(socket!==ws)return')],
+ ['Kiwi audio is not mislabeled as raw IQ',html.includes('demodulated audio')&&docs.includes('not raw IQ')],
  ['remote stream can be explicitly stopped',kiwi.includes('remote-stop')&&kiwi.includes('disconnect(true)')]
 ];
 for(const [name,ok] of checks){console.log((ok?'PASS ':'FAIL ')+name);if(!ok)process.exitCode=1;}
