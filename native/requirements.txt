@@ -1,0 +1,3 @@
+numpy>=1.26
+# SoapySDR is installed from the Radioconda/conda-forge native package set,
+# not pip, because its Python bindings must match the native library ABI.
