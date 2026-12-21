@@ -18,3 +18,8 @@ The Git bundle contains the complete local checkpoint history and can be importe
 ## Remote backup status
 
 The dedicated GitHub remote is `https://github.com/lebowskism-beep/OmniFreq-`. The local Git bundle remains the independent recovery artifact. Verify both the remote branch and local bundle before risky native-service or driver work.
+
+
+## Native hardware milestone
+
+The active development branch feature/native-sdr-service adds the local SoapySDR bridge and replaces the simulator UI with a hardware-only receiver. The main branch remains the previous checkpoint until the new branch passes review and can be merged. Keep the branch and original main intact while testing.

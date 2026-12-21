@@ -1,0 +1,25 @@
+name: OmniFreq hardware build checks
+on:
+  push:
+    branches: [main, feature/native-sdr-service]
+  pull_request:
+    branches: [main]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: JavaScript syntax
+        run: node --check src/live.js
+      - name: Hardware-first contract tests
+        run: node tests/smoke.cjs
+      - name: Python syntax
+        run: python -m py_compile native/omnifreq_service.py native/check-sdr-runtime.py
+      - name: HTTP asset smoke test
+        run: node tests/serve-smoke.cjs

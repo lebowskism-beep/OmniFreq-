@@ -1,35 +1,41 @@
-# OMNIFREQ Architecture Notes
+# OmniFreq Architecture
 
-## Product boundaries
+## Runtime boundaries
 
-1. **Studio (web UI):** receiver controls, visualizations, virtual SDR, learning labs, recordings catalog and plugin catalog.
-2. **Native service (Windows first):** device enumeration, driver and firmware diagnostics, stream lifecycle, IQ transport, native DSP and local recording access.
-3. **Engine adapters:** SoapySDR, GNU Radio, dedicated vendor SDKs and decoder processes.
-4. **Data layer:** SigMF metadata/data pairs, user settings, bookmarks and indexed recordings.
+1. **Web UI:** receiver controls, real spectrum/waterfall, hardware status and future labs.
+2. **Local native bridge:** device enumeration, driver capability probing, stream lifecycle and IQ acquisition.
+3. **Hardware adapters:** SoapySDR modules first; vendor-specific SDKs can be added where required.
+4. **DSP/decoder engines:** GNU Radio and dedicated decoders run as isolated local processes or adapters.
+5. **Data layer:** SigMF captures, settings, bookmarks and indexed recordings.
 
-## Initial engineering rules
+## Local bridge
 
-- The UI never owns time-critical DSP loops.
-- Hardware capability claims are evidence-based and state-labelled.
-- Device streams use bounded buffers and explicit backpressure/drop counters.
-- Third-party engines run behind versioned adapter contracts; optional decoders are not bundled blindly.
-- Plugin manifests declare license, version, supported OS/architectures, dependencies, permissions and entry point.
-- TX is absent from the first release; future transmit paths require explicit authorization gates and hardware capability checks.
+- HTTP API on 127.0.0.1:8765 only.
+- Explicit CORS origin allow-list, including the OmniFreq production and preview domains.
+- Private Network Access preflight response for browser-to-loopback access.
+- Device enumeration is read-only until the user explicitly opens a selected device.
+- IQ endpoint returns binary little-endian complex float32 samples.
+- The UI performs visualization on the received sample frames.
+- Raw RF data remains on the local machine.
 
-## Native service interface (planned)
+## Hardware lifecycle
 
-Local-only authenticated IPC, initially loopback WebSocket with an ephemeral session token and strict origin validation. Control messages are JSON; IQ data is binary with explicit sample format, channel count, sample rate, center frequency, sequence number and timestamp. The service must reject arbitrary remote origins and never expose raw driver control to the public internet.
+runtime_missing -> driver_missing_or_device_absent -> detected -> opened -> configured -> streaming -> stopped/disconnected/error
 
-## Hardware state model
+The application distinguishes a loaded SoapySDR runtime from a physically detected device. Driver presence is not proof that a device can be opened, and successful open is not proof of sustained streaming.
 
-`unknown -> detected -> driver_present -> accessible -> streaming -> disconnected/error`
+## DSP and data integrity
 
-Each transition records device identity, driver/module version, capability report, timestamp and diagnostic details. `verified` is a separate test-evidence attribute, not a runtime state.
+- The bridge performs acquisition only; it does not synthesize samples.
+- IQ transport uses explicit sample format and sample count.
+- The UI FFT uses a windowed complex transform and frequency-axis mapping from the actual sample rate and center frequency.
+- Long-running DSP and decoder work should remain outside the browser UI thread.
+- Capture format should use SigMF metadata plus raw IQ, with explicit sample format, rate, center frequency and timestamp.
 
-## Windows packaging direction
+## Windows direction
 
-A signed desktop shell/installer will install the UI, native service and optional driver bundles independently. GNU Radio Windows provisioning will use a maintained package distribution such as Radioconda where suitable. Driver installation is opt-in and vendor-specific.
+Radioconda is the initial supported package environment for SoapySDR and device modules on Windows. RTL-SDR requires the appropriate WinUSB driver binding. Driver installation remains user-controlled and device-specific.
 
-## Initial implementation
+## Safety
 
-The first milestone is dependency-free browser code. It generates synthetic complex samples, computes a radix-2 FFT, renders spectrum/waterfall, exposes receiver controls, and exports a synthetic IQ capture. It does not enumerate USB devices, run external decoders or claim physical SDR support.
+The initial bridge is receive-only. It exposes no TX, writeStream, jamming, spoofing or unauthorized transmission controls. Do not expose the local bridge to LAN or public interfaces.
