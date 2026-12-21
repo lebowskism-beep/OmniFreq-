@@ -6,6 +6,12 @@ OmniFreq now discovers public KiwiSDR receivers through the AetherSDR HTTPS mirr
 
 The client validates schema 1, caps payload size at 32 MiB and receiver count at 20,000, and caches successful results for 30 minutes. It does not scrape the KiwiSDR origin or fall back to its legacy public HTML page. The mirror's published `fetched_at` age is advisory.
 
+## Browser transport constraint
+
+The hosted OmniFreq app is served over HTTPS. Browsers block active mixed content such as `fetch()` to HTTP endpoints and `ws://` WebSockets from a secure page; direct in-app connections therefore require HTTPS/WSS on the receiver side. The public directory schema documents receiver URLs in the `http://host[:port]` form, so a directory entry is not automatically a browser-connectable stream. Opening an HTTP receiver as a top-level page is different from embedding its insecure stream in OmniFreq.
+
+The candidate `@fourscore/sdr` package is MIT-licensed in npm metadata and declares zero runtime dependencies, but its inspected Kiwi client constructs `http://` and `ws://` URLs. It is not a drop-in solution for the hosted HTTPS app without a transport-compatible endpoint. We will not adopt it blindly. A local companion gateway or separately operated, access-controlled TLS relay may be needed for HTTP-only stations; Vercel serverless functions will not be used as an arbitrary continuous-stream proxy.
+
 ## Provider boundary
 
 The global `OmniFreqReceivers.providers` registry describes source capabilities and connection contracts:
