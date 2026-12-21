@@ -1,22 +1,55 @@
 # OmniFreq
 
-A modular software-defined radio workstation. This initial milestone provides a browser-based virtual SDR receiver and signal laboratory. Physical SDR hardware is not claimed as supported until the native Windows service and device-specific drivers are implemented and verified.
+A modular software-defined radio workstation. The active application is hardware-first: it discovers physical SDRs through local SoapySDR drivers and plots actual complex-float IQ samples from a local companion service. It does not substitute generated RF for a missing device.
 
-## Current milestone
+## Current hardware milestone
 
-- Virtual RF environment with configurable synthetic carriers and noise.
-- Live FFT spectrum and waterfall display.
-- Tuning, sample-rate, gain, bandwidth and demodulation controls.
-- Browser AudioContext audio demonstration.
-- Frequency bookmarks, scan sweep, signal occupancy estimate and synthetic IQ export.
-- Responsive workstation UI with explicit simulated-hardware status.
+- Local Windows-first SDR bridge, bound to loopback only.
+- SoapySDR device enumeration and explicit device open.
+- Actual driver capability probing.
+- RX configuration: center frequency, sample rate, bandwidth, gain and channel.
+- Real CF32 IQ streaming to the browser and live FFT spectrum/waterfall.
+- Receive-only API. No transmit path.
+- Honest offline states when the bridge, driver or device is missing.
 
-## Run
+## Windows setup
 
-No third-party runtime dependencies are required. From this directory run `python -m http.server 4173`, then open `http://localhost:4173`.
+1. Install [Radioconda](https://github.com/radioconda/radioconda-installer) using its Windows x64 installer.
+2. Open **Radioconda Prompt** and install/verify the SDR packages:
+
+```powershell
+mamba install -c conda-forge soapysdr numpy soapysdr-module-rtlsdr
+python native/check-sdr-runtime.py
+SoapySDRUtil --find
+```
+
+3. For RTL-SDR hardware, use Zadig to install WinUSB for the dongle's **Bulk-In, Interface (Interface 0)**. Do not replace drivers for unrelated USB devices.
+4. From the repository root, in Radioconda Prompt, start the local service:
+
+```powershell
+python native/omnifreq_service.py
+```
+
+5. Open the [OmniFreq web app](https://omnifreq-kung-fu-drew.vercel.app), select **Hardware**, detect the device, open it, then start the receiver.
+
+If SoapySDR's Python bindings are unavailable in your environment, the runtime checker will report that explicitly. Do not treat a command-line device listing alone as proof the browser stream is working.
+
+## Architecture
+
+- Vercel hosts the UI only.
+- The local Windows bridge owns USB access, device drivers and IQ acquisition.
+- The browser receives IQ only from 127.0.0.1:8765; RF samples are not uploaded to Vercel.
+- SoapySDR is the first hardware abstraction. Device families need their own installed driver modules.
+- GNU Radio and decoder integrations follow as separate engine adapters.
 
 ## Verification
 
-Run `node --check src/app.js`, `node tests/smoke.cjs`, and `node tests/serve-smoke.cjs`.
+```powershell
+node --check src/live.js
+node tests/smoke.cjs
+python -m py_compile native/omnifreq_service.py native/check-sdr-runtime.py
+```
 
-See `docs/INTEGRATION_MATRIX.md` for implementation status and `docs/RECOVERY.md` for restore instructions.
+Physical hardware validation requires a supported SDR connected to the machine. No physical model is claimed verified until that end-to-end test is performed.
+
+See [native bridge setup](native/README.md), [integration matrix](docs/INTEGRATION_MATRIX.md), [architecture](docs/ARCHITECTURE.md) and [recovery](docs/RECOVERY.md).
