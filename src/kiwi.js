@@ -37,10 +37,11 @@ function handleBinary(buffer){
  if(flags&0x08){status('Stereo/IQ audio not supported','This first adapter supports mono demodulated audio only.','FORMAT UNSUPPORTED');return;}
  if(flags&0x10){status('Compressed audio not supported','The receiver sent ADPCM despite the uncompressed-audio request.','FORMAT UNSUPPORTED');return;}
  let offset,littleEndian,smeter;
- if(bytes.length===1030){offset=6;littleEndian=true;smeter=new DataView(buffer).getInt16(4,false)*10+1270;}
- else if(bytes.length>=10){offset=10;littleEndian=false;smeter=new DataView(buffer).getUint16(8,false);}
+ let rssi;
+ if(bytes.length===1030){offset=6;littleEndian=true;rssi=new DataView(buffer).getInt16(4,false)/10;}
+ else if(bytes.length>=10){offset=10;littleEndian=false;const smeter=new DataView(buffer).getUint16(8,false);rssi=0.1*smeter-127;}
  else return;
- const meter=$('remote-s-meter');if(meter)meter.textContent=(0.1*smeter-127).toFixed(1)+' dBm RSSI';
+ const meter=$('remote-s-meter');if(meter)meter.textContent=rssi.toFixed(1)+' dBm RSSI';
  if(offset>=bytes.length)return;
  if(!audioReady){audioReady=true;status('Receiving live audio',activeReceiver.name+' · '+audioRate+' samples/sec · browser playback active','RECEIVING');}
  playPcm(bytes.subarray(offset),littleEndian);

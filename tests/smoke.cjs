@@ -28,6 +28,7 @@ const checks=[
  ['stale WebSocket close events cannot clear a newer session',kiwi.includes('if(socket!==ws)return')],
  ['Kiwi audio is not mislabeled as raw IQ',html.includes('demodulated audio')&&docs.includes('not raw IQ')],
  ['Kiwi adapter rejects unsupported stereo and ADPCM frames',kiwi.includes('Stereo/IQ audio not supported')&&kiwi.includes('Compressed audio not supported')],
+ ['Kiwi S-meter handles both known header layouts',kiwi.includes('getInt16(4,false)/10')&&kiwi.includes('0.1*smeter-127')],
  ['remote stream can be explicitly stopped',kiwi.includes('remote-stop')&&kiwi.includes('disconnect(true)')]
 ];
 for(const [name,ok] of checks){console.log((ok?'PASS ':'FAIL ')+name);if(!ok)process.exitCode=1;}
