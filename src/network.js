@@ -67,7 +67,7 @@ function render(){
   meta.append(usage,host,band);
   const actions=document.createElement('div');actions.className='network-actions';
   const open=document.createElement('a');open.className='button subtle';open.href=r.url;open.target='_blank';open.rel='noopener noreferrer';open.textContent='Open receiver website';
-  const note=document.createElement('span');note.textContent='OmniFreq stream adapter not connected yet';actions.append(open,note);
+  const connect=document.createElement('button');connect.type='button';connect.className='button primary';connect.textContent='Try secure WSS stream';connect.addEventListener('click',()=>window.OmniFreqKiwi.connect(r));const note=document.createElement('span');note.textContent='Direct WSS only; HTTP-only stations open externally.';actions.append(open,connect,note);
   card.append(head,location,meta);if(r.antenna){const antenna=document.createElement('p');antenna.className='network-antenna';antenna.textContent='Antenna: '+r.antenna;card.append(antenna);}card.append(actions);root.append(card);
  }
  if(filtered.length>250){const note=document.createElement('p');note.className='footnote';note.textContent='Showing first 250 matches. Refine the filter to narrow the list.';root.append(note);}
@@ -77,8 +77,8 @@ $('network-refresh').addEventListener('click',()=>loadDirectory(true));
 $('network-filter').addEventListener('input',render);
 window.OmniFreqReceivers=Object.freeze({
  providers:Object.freeze([
-  Object.freeze({id:'kiwisdr',label:'KiwiSDR',capabilities:['audio','waterfall','s-meter'],connection:'native-websocket',status:'directory-ready-adapter-pending'}),
-  Object.freeze({id:'web888',label:'Web-888',capabilities:['audio','waterfall','s-meter'],connection:'kiwisdr-compatible-websocket',status:'adapter-pending'}),
+  Object.freeze({id:'kiwisdr',label:'KiwiSDR',capabilities:['audio','s-meter'],connection:'secure-websocket-only',status:'adapter-implemented-audio'}),
+  Object.freeze({id:'web888',label:'Web-888',capabilities:['audio','s-meter'],connection:'secure-kiwisdr-compatible-websocket',status:'adapter-implemented-audio'}),
   Object.freeze({id:'openwebrx-iq',label:'OpenWebRX IQ',capabilities:['raw-iq'],connection:'operator-enabled-rtl-tcp',status:'planned'}),
   Object.freeze({id:'soapy-local',label:'Local SoapySDR',capabilities:['raw-iq'],connection:'loopback-http',status:'implemented'})
  ]),

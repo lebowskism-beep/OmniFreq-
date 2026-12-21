@@ -36,7 +36,7 @@ If SoapySDR's Python bindings are unavailable in your environment, the runtime c
 
 ## Network receivers
 
-OmniFreq includes a policy-aware public KiwiSDR directory browser using the AetherSDR HTTPS mirror. It excludes offline, flagged, external-API-disabled and external-API-unknown receivers. The current milestone discovers stations and opens their operator-hosted browser interface; native in-app streaming adapters are the next step. See [network receiver architecture](docs/NETWORK_RECEIVERS.md).
+OmniFreq includes a policy-aware public KiwiSDR directory browser using the AetherSDR HTTPS mirror. It excludes offline, flagged, external-API-disabled and external-API-unknown receivers. A first direct KiwiSDR/Web-888 audio adapter now attempts secure WSS connections, supports tuning and browser audio playback, and reports transport or receiver denial clearly. It does not proxy HTTP-only stations or claim raw IQ from demodulated audio. See [network receiver architecture](docs/NETWORK_RECEIVERS.md).
 
 ## Android phone status
 

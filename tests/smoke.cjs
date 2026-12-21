@@ -3,6 +3,8 @@ const html=fs.readFileSync('index.html','utf8');
 const ui=fs.readFileSync('src/live.js','utf8');
 const bridge=fs.readFileSync('native/omnifreq_service.py','utf8');
 const network=fs.readFileSync('src/network.js','utf8');
+const kiwi=fs.readFileSync('src/kiwi.js','utf8');
+const docs=fs.readFileSync('docs/NETWORK_RECEIVERS.md','utf8');
 const checks=[
  ['live hardware UI is loaded',html.includes('src/live.js')&&!html.includes('src/app.js')],
  ['simulated engine is not presented',!html.includes('SIMULATION MODE')&&!html.includes('Virtual RF environment')],
@@ -15,6 +17,10 @@ const checks=[
  ['network receiver directory is loaded',html.includes('id="view-network"')&&html.includes('src/network.js')],
  ['Kiwi directory uses policy-aware HTTPS mirror',network.includes('https://cdn.aethersdr.com/kiwi.json')&&network.includes('r.ext===null')&&network.includes('r.ext<=0')],
  ['directory refuses unknown schema and caps payload',network.includes('data.schema!==1')&&network.includes('MAX_BYTES')&&network.includes('MAX_RECEIVERS')],
- ['network UI does not claim stream is connected',network.includes('OmniFreq stream adapter not connected yet')]
+ ['network UI offers explicit secure WSS connection',network.includes('Try secure WSS stream')&&html.includes('src/kiwi.js')],
+ ['Kiwi adapter uses secure WebSocket only',kiwi.includes("u.protocol='wss:'")&&!kiwi.includes("'ws:'")],
+ ['Kiwi adapter requests receive-only uncompressed audio',kiwi.includes('SET compression=0')&&kiwi.includes('SET auth t=kiwi')],
+ ['Kiwi audio is not mislabeled as raw IQ',kiwi.includes('demodulated audio')&&docs.includes('not raw IQ')],
+ ['remote stream can be explicitly stopped',kiwi.includes('remote-stop')&&kiwi.includes('disconnect(true)')]
 ];
 for(const [name,ok] of checks){console.log((ok?'PASS ':'FAIL ')+name);if(!ok)process.exitCode=1;}
