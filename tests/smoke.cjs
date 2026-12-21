@@ -5,7 +5,7 @@ const bridge=fs.readFileSync('native/omnifreq_service.py','utf8');
 const checks=[
  ['live hardware UI is loaded',html.includes('src/live.js')&&!html.includes('src/app.js')],
  ['simulated engine is not presented',!html.includes('SIMULATION MODE')&&!html.includes('Virtual RF environment')],
- ['hardware discovery endpoint is used',ui.includes('/api/devices')&&ui.includes('/api/status')],
+ ['hardware discovery endpoint is used',ui.includes('/api/status')&&ui.includes('d.devices')],
  ['real IQ endpoint is consumed',ui.includes('/api/iq?count=4096')],
  ['SoapySDR hardware API is used',bridge.includes('SoapySDR.Device.enumerate()')&&bridge.includes('setupStream(SOAPY_SDR_RX, SOAPY_SDR_CF32')],
  ['transmit API is absent',!bridge.includes('SOAPY_SDR_TX')&&!bridge.includes('writeStream(')],
