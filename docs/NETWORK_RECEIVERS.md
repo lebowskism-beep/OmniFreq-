@@ -16,7 +16,7 @@ The candidate `@fourscore/sdr` package is MIT-licensed in npm metadata and decla
 
 The global `OmniFreqReceivers.providers` registry describes source capabilities and connection contracts:
 
-- `kiwisdr`: secure WSS KiwiSDR external API adapter implemented for demodulated audio and S-meter metadata. The first adapter deliberately requests uncompressed mono audio. Waterfall and raw-IQ paths are not yet implemented.
+- `kiwisdr`: secure WSS KiwiSDR external API adapter implemented for demodulated mono audio and S-meter metadata. It preserves reverse-proxy URL path prefixes, sends the public no-password auth token and client identity, waits for `audio_rate` before acknowledging audio initialization, and only reports receiving after an SND frame arrives. It rejects stereo/IQ and ADPCM frames rather than mis-decoding them. Waterfall and raw-IQ paths are not yet implemented.
 - `web888`: compatible receiver protocol, supported by the same secure WSS audio adapter where the operator exposes the compatible endpoint and policy permits access.
 - `openwebrx-iq`: only an operator-enabled, documented rtl_tcp-compatible IQ stream. It is not inferred from the existence of an OpenWebRX web page.
 - `soapy-local`: existing loopback SoapySDR bridge carrying raw CF32 IQ.
@@ -34,4 +34,4 @@ Audio, waterfall and raw IQ are distinct data products. A demodulated audio stre
 
 ## Current validation boundary
 
-The browser directory and first secure WSS audio adapter are implemented. The adapter has not yet been validated against a live WSS receiver in this environment. Public directory entries are generally HTTP URLs; OmniFreq converts the selected host to a WSS attempt only after the user clicks the connection button. A failed TLS handshake is reported and there is no insecure fallback. Audio is demodulated receiver output, not raw IQ, so it is not fed into the raw-IQ spectrum pipeline. Waterfall, raw IQ, OpenWebRX IQ transport, and end-to-end Android Chrome testing remain pending.
+The browser directory and first secure WSS audio adapter are implemented. The adapter has not yet been validated against a live WSS receiver in this environment. A public HTTPS candidate at `https://websdr.iks.tugraz.at/kw/` is listed as a KiwiSDR, and its `/kw/` reverse-proxy prefix must be retained in the WSS URL. Public directory entries are generally HTTP URLs; OmniFreq converts the selected host to a WSS attempt only after the user clicks the connection button. A failed TLS handshake is reported and there is no insecure fallback. Audio is demodulated receiver output, not raw IQ, so it is not fed into the raw-IQ spectrum pipeline. Waterfall, raw IQ, OpenWebRX IQ transport, and end-to-end Android Chrome testing remain pending.

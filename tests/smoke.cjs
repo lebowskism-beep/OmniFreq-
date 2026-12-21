@@ -18,12 +18,16 @@ const checks=[
  ['Kiwi directory uses policy-aware HTTPS mirror',network.includes('https://cdn.aethersdr.com/kiwi.json')&&network.includes('r.ext===null')&&network.includes('r.ext<=0')],
  ['directory refuses unknown schema and caps payload',network.includes('data.schema!==1')&&network.includes('MAX_BYTES')&&network.includes('MAX_RECEIVERS')],
  ['network UI offers explicit secure WSS connection',network.includes('Try secure WSS stream')&&html.includes('src/kiwi.js')],
- ['Kiwi adapter uses secure WebSocket only',kiwi.includes("u.protocol='wss:'")&&!kiwi.includes("'ws:'")],
- ['Kiwi adapter requests receive-only uncompressed audio',kiwi.includes('SET compression=0')&&kiwi.includes('SET auth t=kiwi')],
+ ['Kiwi adapter uses secure WebSocket only',kiwi.includes("'wss://'+u.host")&&!kiwi.includes("'ws://")],
+ ['Kiwi adapter preserves receiver subpaths for WSS',kiwi.includes("const prefix=u.pathname.replace(/\\/+$/,'')")&&kiwi.includes("u.host+prefix+'/'+Date.now()")],
+ ['Kiwi adapter requests receive-only uncompressed audio',kiwi.includes('SET compression=0')&&kiwi.includes('SET auth t=kiwi p=#')&&kiwi.includes('SERVER DE CLIENT OmniFreq SND')],
  ['Kiwi adapter parses binary MSG handshake frames',kiwi.includes("tag==='MSG'")&&kiwi.includes('handleText(new TextDecoder()')],
- ['Kiwi audio buffer uses negotiated 44.1 kHz output rate',kiwi.includes('sampleRate=44100')&&kiwi.includes("out=44100")],
+ ['Kiwi adapter acknowledges negotiated audio_rate',kiwi.includes("key==='audio_rate'")&&kiwi.includes('SET AR OK in=')],
+ ['Kiwi adapter does not confuse RF sample rate with audio rate',kiwi.includes("key==='sample_rate'")&&kiwi.includes("key==='audio_rate'")],
+ ['Kiwi connection is not called receiving until SND arrives',kiwi.includes("if(!audioReady){audioReady=true")&&kiwi.includes('NO AUDIO')],
  ['stale WebSocket close events cannot clear a newer session',kiwi.includes('if(socket!==ws)return')],
  ['Kiwi audio is not mislabeled as raw IQ',html.includes('demodulated audio')&&docs.includes('not raw IQ')],
+ ['Kiwi adapter rejects unsupported stereo and ADPCM frames',kiwi.includes('Stereo/IQ audio not supported')&&kiwi.includes('Compressed audio not supported')],
  ['remote stream can be explicitly stopped',kiwi.includes('remote-stop')&&kiwi.includes('disconnect(true)')]
 ];
 for(const [name,ok] of checks){console.log((ok?'PASS ':'FAIL ')+name);if(!ok)process.exitCode=1;}
