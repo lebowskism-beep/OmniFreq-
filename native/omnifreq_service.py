@@ -110,7 +110,8 @@ class Handler(BaseHTTPRequestHandler):
     def _headers(self, status=200, content_type="application/json"):
         origin = self.headers.get("Origin", "")
         self.send_response(status)
-        if origin in ALLOWED_ORIGINS:
+        allowed = origin in ALLOWED_ORIGINS or (origin.startswith("https://omnifreq-") and origin.endswith("-kung-fu-drew.vercel.app"))
+        if allowed:
             self.send_header("Access-Control-Allow-Origin", origin)
             self.send_header("Vary", "Origin")
             self.send_header("Access-Control-Allow-Private-Network", "true")
@@ -159,14 +160,13 @@ class Handler(BaseHTTPRequestHandler):
             count = max(256, min(65536, int(parse_qs(urlparse(self.path).query).get("count", ["8192"])[0])))
             with LOCK:
                 buffer = np.empty(count, dtype=np.complex64)
-                result = DEVICE.readStream(STREAM, [buffer], count, timeoutUs=250000)
+                result = DEVICE.readStream(STREAM, [buffer], count, 0, 0, 250000)
                 ret = int(result.ret)
                 if ret <= 0:
                     self._json({"error": f"SoapySDR readStream returned {ret}", "stream_code": ret}, 503); return
                 SAMPLES_READ += ret
                 payload = buffer[:ret].astype("<c8", copy=False).tobytes()
             self._headers(200, "application/octet-stream")
-            self.send_header if False else None
             self.wfile.write(payload)
             return
         self._json({"error": "Not found"}, 404)
