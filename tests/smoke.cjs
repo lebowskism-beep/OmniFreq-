@@ -50,6 +50,17 @@ const unit=1200/20,decoder=cwCore.createDecoder({wpm:20});let clock=0;
 for(const pattern of ['...','---','...']){clock=keyPattern(decoder,pattern,clock,unit);clock+=3*unit;}
 decoder.flush(clock);
 assertCW('synthetic 20 WPM SOS timing decodes correctly',decoder.text==='SOS');
+for(const speed of [5,10,18,20,30,45]){
+ const speedUnit=1200/speed,speedDecoder=cwCore.createDecoder({wpm:speed});let speedClock=0;
+ for(const pattern of ['...','---','...']){
+  for(let i=0;i<pattern.length;i++){
+   speedDecoder.setSignal(true,speedClock);speedClock+=pattern[i]==='.'?speedUnit:3*speedUnit;
+   speedDecoder.setSignal(false,speedClock);if(i<pattern.length-1)speedClock+=speedUnit;
+  }
+  speedClock+=3*speedUnit;speedDecoder.flush(speedClock);
+ }
+ assertCW('synthetic SOS decodes at '+speed+' WPM',speedDecoder.text==='SOS');
+}
 const wordDecoder=cwCore.createDecoder({wpm:20});clock=keyPattern(wordDecoder,'.',0,unit)+7*unit;clock=keyPattern(wordDecoder,'-',clock,unit);wordDecoder.flush(clock+3*unit);
 assertCW('seven-unit gap creates a word space',wordDecoder.text==='E T');
 const resetDecoder=cwCore.createDecoder({wpm:20});keyPattern(resetDecoder,'...',0,unit);resetDecoder.reset();
