@@ -56,3 +56,16 @@ const resetDecoder=cwCore.createDecoder({wpm:20});keyPattern(resetDecoder,'...',
 assertCW('decoder reset clears timing and accumulated text',resetDecoder.text===''&&resetDecoder.pattern==='');
 assertCW('CW decoder adapts analysis window to selected speed',fs.readFileSync('src/cw.js','utf8').includes('windowSizeForWpm')&&fs.readFileSync('src/cw.js','utf8').includes('a.fftSize=windowSizeForWpm'));
 assertCW('CW decoder samples independently of display refresh',fs.readFileSync('src/cw.js','utf8').includes('setTimeout(sample,10)')&&!fs.readFileSync('src/cw.js','utf8').includes('requestAnimationFrame(sample)'));
+
+const detectorSamples=(frequency,amplitude=0.7,noise=0)=>{const arr=new Float32Array(512);for(let i=0;i<arr.length;i++){const t=i/12000;const n=noise?noise*Math.sin(2*Math.PI*1733*t):0;arr[i]=amplitude*Math.sin(2*Math.PI*frequency*t)+n;}return arr;};
+const targetTone=cwCore.goertzelRatio(detectorSamples(600),12000,600);
+const offTone=cwCore.goertzelRatio(detectorSamples(900),12000,600);
+const silent=cwCore.goertzelRatio(new Float32Array(512),12000,600);
+assertCW('Goertzel detector identifies the selected 600 Hz tone',targetTone>0.9);
+assertCW('Goertzel detector rejects a 900 Hz off-frequency tone',offTone<0.15);
+assertCW('Goertzel detector rejects digital silence',silent===0);
+const gate=cwCore.createToneGate(0.35);
+assertCW('tone gate opens above threshold',gate.update(0.4)===true);
+assertCW('tone gate holds through small level fluctuation',gate.update(0.28)===true);
+assertCW('tone gate closes below hysteresis threshold',gate.update(0.2)===false);
+assertCW('high-speed CW uses a 256-sample detection window',fs.readFileSync('src/cw.js','utf8').includes('wpm>=30?256:512'));
