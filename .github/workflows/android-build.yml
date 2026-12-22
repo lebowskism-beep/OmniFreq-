@@ -1,0 +1,77 @@
+name: OmniFreq independent checks and Android build
+
+on:
+  push:
+    branches:
+      - work/independent-build-2026-12-22
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: omnifreq-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify application
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: JavaScript syntax
+        run: |
+          node --check src/live.js
+          node --check src/kiwi.js
+          node --check src/cw-core.js
+          node --check src/cw.js
+          node --check src/network.js
+      - name: Application tests
+        run: npm test
+      - name: Python syntax
+        run: python -m py_compile native/omnifreq_service.py native/check-sdr-runtime.py
+
+  android:
+    name: Build Android debug APK
+    runs-on: ubuntu-latest
+    needs: verify
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install pinned Capacitor packages
+        run: npm install --no-audit --no-fund
+      - name: Prepare web application
+        run: npm run build:web
+      - name: Generate Android project
+        run: npx cap add android
+      - name: Sync Android project
+        run: npx cap sync android
+      - name: Build APK
+        run: |
+          cd android
+          ./gradlew assembleDebug --no-daemon
+      - name: Publish APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: omnifreq-android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
