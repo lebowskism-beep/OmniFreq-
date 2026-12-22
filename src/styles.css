@@ -80,3 +80,18 @@
 .remote-controls .field-label{margin:0}.remote-buttons{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
 .remote-buttons .button{flex:1;min-width:110px}
 @media(max-width:640px){.remote-player{padding:14px}.remote-player-status{align-items:flex-start;flex-direction:column}.remote-controls{grid-template-columns:1fr}.remote-buttons{grid-column:1}.remote-buttons .button{min-height:44px}}
+
+/* CW decoder */
+.cw-decoder{margin-top:16px;padding:20px}
+.cw-toolbar{display:grid;gap:14px;padding:14px 0}
+.cw-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.cw-controls label{display:grid;gap:7px;color:var(--muted);font-size:10px}
+.cw-controls output{color:var(--text);font:11px var(--mono)}
+.cw-controls input{width:100%;accent-color:var(--green)}
+.cw-actions{display:flex;gap:8px;flex-wrap:wrap}
+.cw-actions .button{flex:1;min-width:110px}
+.cw-meter{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;color:var(--muted);font:9px var(--mono)}
+.cw-meter strong{color:var(--green);font-weight:500}
+.cw-meter span:last-child{margin-left:auto}
+.cw-output{min-height:120px;max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#08111a;border:1px solid #263746;border-radius:5px;padding:14px;color:#b7f0d0;font:14px/1.7 var(--mono);margin:12px 0}
+@media(max-width:640px){.cw-decoder{padding:14px}.cw-controls{grid-template-columns:1fr}.cw-actions .button{min-height:44px}}

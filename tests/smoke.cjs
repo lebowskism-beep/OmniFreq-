@@ -30,5 +30,11 @@ const checks=[
  ['Kiwi adapter rejects unsupported stereo and ADPCM frames',kiwi.includes('Stereo/IQ audio not supported')&&kiwi.includes('Compressed audio not supported')],
  ['Kiwi S-meter handles both known header layouts',kiwi.includes('getInt16(4,false)/10')&&kiwi.includes('0.1*smeter-127')],
  ['remote stream can be explicitly stopped',kiwi.includes('remote-stop')&&kiwi.includes('disconnect(true)')]
+
+ ['CW decoder core is loaded before the UI controller',html.includes('src/cw-core.js')&&html.includes('src/cw.js')],
+ ['CW decoder uses the existing Kiwi audio tap',kiwi.includes('audioAnalyser.connect(audioContext.destination)')&&kiwi.includes('getAnalyser(){return audioAnalyser;}')],
+ ['CW decoder requires a live receiver and CW mode',fs.readFileSync('src/cw.js','utf8').includes("mode!=='cw'")&&fs.readFileSync('src/cw.js','utf8').includes('audioReady')],
+ ['CW decoder exposes speed, tone and threshold controls',html.includes('id="cw-wpm"')&&html.includes('id="cw-tone"')&&html.includes('id="cw-threshold"')],
+ ['CW Morse lookup includes letters and digits',fs.readFileSync('src/cw-core.js','utf8').includes("'....':'H'")&&fs.readFileSync('src/cw-core.js','utf8').includes("'-----':'0'")]
 ];
 for(const [name,ok] of checks){console.log((ok?'PASS ':'FAIL ')+name);if(!ok)process.exitCode=1;}

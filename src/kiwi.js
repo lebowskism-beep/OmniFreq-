@@ -2,7 +2,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const LOW={am:[-4900,4900],amn:[-2500,2500],usb:[300,2700],lsb:[-2700,-300],cw:[300,700],nbfm:[-6000,6000]};
-let socket=null,audioContext=null,nextPlayAt=0,connected=false,audioReady=false,activeReceiver=null,lastKeepalive=0,audioRate=12000,muted=false,keepaliveTimer=null,connectTimer=null;
+let socket=null,audioContext=null,audioAnalyser=null,nextPlayAt=0,connected=false,audioReady=false,activeReceiver=null,lastKeepalive=0,audioRate=12000,muted=false,keepaliveTimer=null,connectTimer=null,activeMode='am';
 const status=(title,detail,badge)=>{const t=$('remote-state-title'),d=$('remote-state-copy'),b=$('remote-state-badge');if(t)t.textContent=title;if(d)d.textContent=detail;if(b)b.textContent=badge;};
 function secureSocketUrl(receiver){
  if(!receiver||!receiver.url||receiver.ext<=0||receiver.offline||receiver.flagged)throw new Error('Receiver is not eligible for external API access.');
@@ -14,7 +14,7 @@ function secureSocketUrl(receiver){
 function send(command){if(!socket||socket.readyState!==WebSocket.OPEN)return false;socket.send(command);return true;}
 function tune(){
  if(!connected)return;
- const mhz=Number($('remote-frequency').value),mode=$('remote-mode').value;
+ const mhz=Number($('remote-frequency').value),mode=$('remote-mode').value;activeMode=mode;
  if(!Number.isFinite(mhz)||mhz<=0||mhz>30000){status('Invalid frequency','Enter a valid frequency in MHz.','INPUT ERROR');return;}
  const cuts=LOW[mode]||LOW.am;
  send('SET mod='+mode+' low_cut='+cuts[0]+' high_cut='+cuts[1]+' freq='+(mhz*1000).toFixed(3));
@@ -25,7 +25,7 @@ function playPcm(bytes,littleEndian){
  if(!audioContext||muted||!bytes.length)return;
  const count=Math.floor(bytes.length/2),view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),buffer=audioContext.createBuffer(1,count,audioRate),channel=buffer.getChannelData(0);
  for(let i=0;i<count;i++)channel[i]=view.getInt16(i*2,littleEndian)/32768;
- const source=audioContext.createBufferSource();source.buffer=buffer;source.connect(audioContext.destination);
+ const source=audioContext.createBufferSource();source.buffer=buffer;source.connect(audioAnalyser||audioContext.destination);
  const now=audioContext.currentTime;if(nextPlayAt<now||nextPlayAt-now>0.6)nextPlayAt=now+0.04;
  source.start(nextPlayAt);nextPlayAt+=buffer.duration;
 }
@@ -68,7 +68,7 @@ async function connect(receiver){
  activeReceiver=receiver;audioReady=false;audioRate=12000;
  status('Testing secure receiver connection','Attempting WSS directly to '+receiver.host+'. The receiver URL path is preserved; no proxy or insecure fallback is used.','CONNECTING');
  try{
-  audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();await audioContext.resume();
+  audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();await audioContext.resume();if(!audioAnalyser){audioAnalyser=audioContext.createAnalyser();audioAnalyser.fftSize=2048;audioAnalyser.smoothingTimeConstant=0;audioAnalyser.connect(audioContext.destination);}
   const ws=new WebSocket(url);socket=ws;ws.binaryType='arraybuffer';
   ws.onopen=()=>{
    if(socket!==ws)return;
@@ -91,5 +91,5 @@ function disconnect(update=true){
 }
 function setMuted(value){muted=Boolean(value);const b=$('remote-mute');if(b)b.textContent=muted?'Unmute audio':'Mute audio';}
 $('remote-tune').addEventListener('click',tune);$('remote-stop').addEventListener('click',()=>disconnect(true));$('remote-mute').addEventListener('click',()=>setMuted(!muted));
-window.OmniFreqKiwi=Object.freeze({connect,disconnect,tune,get connected(){return connected;},get audioReady(){return audioReady;}});
+window.OmniFreqKiwi=Object.freeze({connect,disconnect,tune,get connected(){return connected;},get audioReady(){return audioReady;},get mode(){return activeMode;},getAnalyser(){return audioAnalyser;}});
 })();

@@ -35,3 +35,8 @@ Audio, waterfall and raw IQ are distinct data products. A demodulated audio stre
 ## Current validation boundary
 
 The browser directory and first secure WSS audio adapter are implemented. The adapter has not yet been validated against a live WSS receiver in this environment. A public HTTPS candidate at `https://websdr.iks.tugraz.at/kw/` is listed as a KiwiSDR, and its `/kw/` reverse-proxy prefix must be retained in the WSS URL. Public directory entries are generally HTTP URLs; OmniFreq converts the selected host to a WSS attempt only after the user clicks the connection button. A failed TLS handshake is reported and there is no insecure fallback. Audio is demodulated receiver output, not raw IQ, so it is not fed into the raw-IQ spectrum pipeline. Waterfall, raw IQ, OpenWebRX IQ transport, and end-to-end Android Chrome testing remain pending.
+
+
+## Browser CW decoder
+
+The CW decoder is an optional browser-side DSP layer over the existing KiwiSDR demodulated audio path. It does not open a second receiver socket, alter the receiver's tuning, or claim access to raw IQ. Select CW demodulation, establish live audio, then start the decoder. Speed (WPM), expected audio pitch and detection threshold are adjustable. Decoded text is best-effort and should be checked against the audio; weak signals, QRM, fading and pitch drift can cause errors.
