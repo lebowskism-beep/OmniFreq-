@@ -75,6 +75,20 @@ function render(){
 }
 $('network-refresh').addEventListener('click',()=>loadDirectory(true));
 $('network-filter').addEventListener('input',render);
+$('quick-graz-connect').addEventListener('click',()=>{
+ $('remote-frequency').value='7.020';
+ $('remote-mode').value='cw';
+ $('network-filter').value='Graz';
+ render();
+ const receiver=receivers.find(r=>r.host.toLowerCase()==='websdr.iks.tugraz.at');
+ if(receiver){
+  window.OmniFreqKiwi.connect(receiver);
+  $('remote-player').scrollIntoView({behavior:'smooth',block:'start'});
+ }else{
+  state('Looking for the Graz receiver','The directory does not currently list the known Graz host as eligible for direct API access. Showing Graz matches below; choose an available receiver or open its website.','NOT FOUND');
+  $('network-directory').scrollIntoView({behavior:'smooth',block:'start'});
+ }
+});
 window.OmniFreqReceivers=Object.freeze({
  providers:Object.freeze([
   Object.freeze({id:'kiwisdr',label:'KiwiSDR',capabilities:['audio','s-meter'],connection:'secure-websocket-only',status:'adapter-implemented-audio'}),
