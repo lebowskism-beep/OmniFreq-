@@ -55,7 +55,16 @@ jobs:
           test -n "$ANDROID_KEYSTORE_PASSWORD"
           test -n "$ANDROID_KEY_ALIAS"
           test -n "$ANDROID_KEY_PASSWORD"
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/omnifreq-upload.jks"
+          python - <<'PY'
+          import base64, os
+          from pathlib import Path
+          encoded = "".join(os.environ["ANDROID_KEYSTORE_BASE64"].split())
+          try:
+              data = base64.b64decode(encoded, validate=True)
+          except Exception as exc:
+              raise SystemExit("ANDROID_KEYSTORE_BASE64 is not valid base64; copy the complete contents of ANDROID_KEYSTORE_BASE64.txt") from exc
+          Path(os.environ["RUNNER_TEMP"] + "/omnifreq-upload.jks").write_bytes(data)
+          PY
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/omnifreq-upload.jks" >> "$GITHUB_ENV"
           python - <<'PY'
           from pathlib import Path
