@@ -1,4 +1,5 @@
 const fs=require('node:fs');
+const vm=require('node:vm');
 const html=fs.readFileSync('index.html','utf8');
 const ui=fs.readFileSync('src/live.js','utf8');
 const bridge=fs.readFileSync('native/omnifreq_service.py','utf8');
@@ -37,3 +38,21 @@ const checks=[
  ['CW Morse lookup includes letters and digits',fs.readFileSync('src/cw-core.js','utf8').includes("'....':'H'")&&fs.readFileSync('src/cw-core.js','utf8').includes("'-----':'0'")]
 ];
 for(const [name,ok] of checks){console.log((ok?'PASS ':'FAIL ')+name);if(!ok)process.exitCode=1;}
+
+const cwSource=fs.readFileSync('src/cw-core.js','utf8');
+const cwWindow={};
+vm.runInNewContext(cwSource,{window:cwWindow,Math,Number,Boolean});
+const cwCore=cwWindow.OmniFreqCWCore;
+function assertCW(name,condition){console.log((condition?'PASS ':'FAIL ')+name);if(!condition)process.exitCode=1;}
+for(const [pattern,letter] of [['.-','A'],['-...','B'],['-.-.','C'],['....','H'],['...','S'],['-.--','Y'],['-----','0'],['.....','5'],['----.','9']])assertCW('CW pattern '+pattern+' decodes to '+letter,cwCore.decodePattern(pattern)===letter);
+function keyPattern(decoder,pattern,start,unit){let t=start;for(let i=0;i<pattern.length;i++){decoder.setSignal(true,t);t+=(pattern[i]==='.'?unit:3*unit);decoder.setSignal(false,t);if(i<pattern.length-1)t+=unit;}return t;}
+const unit=1200/20,decoder=cwCore.createDecoder({wpm:20});let clock=0;
+for(const pattern of ['...','---','...']){clock=keyPattern(decoder,pattern,clock,unit);clock+=3*unit;}
+decoder.flush(clock);
+assertCW('synthetic 20 WPM SOS timing decodes correctly',decoder.text==='SOS');
+const wordDecoder=cwCore.createDecoder({wpm:20});clock=keyPattern(wordDecoder,'.',0,unit)+7*unit;clock=keyPattern(wordDecoder,'-',clock,unit);wordDecoder.flush(clock+3*unit);
+assertCW('seven-unit gap creates a word space',wordDecoder.text==='E T');
+const resetDecoder=cwCore.createDecoder({wpm:20});keyPattern(resetDecoder,'...',0,unit);resetDecoder.reset();
+assertCW('decoder reset clears timing and accumulated text',resetDecoder.text===''&&resetDecoder.pattern==='');
+assertCW('CW decoder adapts analysis window to selected speed',fs.readFileSync('src/cw.js','utf8').includes('windowSizeForWpm')&&fs.readFileSync('src/cw.js','utf8').includes('a.fftSize=windowSizeForWpm'));
+assertCW('CW decoder samples independently of display refresh',fs.readFileSync('src/cw.js','utf8').includes('setTimeout(sample,10)')&&!fs.readFileSync('src/cw.js','utf8').includes('requestAnimationFrame(sample)'));
