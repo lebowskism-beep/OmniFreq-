@@ -16,7 +16,7 @@ This first APK is an Android WebView wrapper for the current interface and brows
 
 ## Local preparation
 
-The same web asset preparation can be run with Node.js 22:
+The same web asset preparation can be run with Node.js 24:
 
 ```sh
 npm install --no-audit --no-fund
