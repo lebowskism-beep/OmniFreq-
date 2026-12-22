@@ -65,6 +65,8 @@ assertCW('Goertzel detector identifies the selected 600 Hz tone',targetTone>0.9)
 assertCW('Goertzel detector tolerates a 30 Hz low pitch offset',cwCore.goertzelRatio(detectorSamples(570),12000,600)>0.9);
 assertCW('Goertzel detector tolerates a 30 Hz high pitch offset',cwCore.goertzelRatio(detectorSamples(630),12000,600)>0.9);
 assertCW('Goertzel detector retains a weak tone in moderate noise',cwCore.goertzelRatio(detectorSamples(600,0.25,0.12),12000,600)>0.55);
+const seededNoise=new Float32Array(512);let noiseSeed=7;for(let i=0;i<seededNoise.length;i++){noiseSeed=(1664525*noiseSeed+1013904223)>>>0;seededNoise[i]=((noiseSeed/4294967296)*2-1)*0.25;}
+assertCW('Goertzel detector rejects broadband noise',cwCore.goertzelRatio(seededNoise,12000,600)<0.2);
 assertCW('Goertzel detector rejects a 900 Hz off-frequency tone',offTone<0.15);
 assertCW('Goertzel detector rejects digital silence',silent===0);
 const gate=cwCore.createToneGate(0.35);
