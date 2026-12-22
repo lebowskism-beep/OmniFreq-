@@ -62,7 +62,7 @@ jobs:
           p = Path("android/app/build.gradle")
           s = p.read_text()
           import os, re
-          s, count = re.subn(r"versionCode\\s+\\d+", "versionCode " + str(10000 + int(os.environ["GITHUB_RUN_NUMBER"])), s, count=1)
+          s, count = re.subn(r"versionCode\s+\d+", "versionCode " + str(10000 + int(os.environ["GITHUB_RUN_NUMBER"])), s, count=1)
           if count != 1:
               raise SystemExit("Could not safely set Android versionCode")
           s += '''
@@ -94,8 +94,8 @@ jobs:
         run: |
           cd android
           ./gradlew assembleRelease --no-daemon
-          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/OmniFreq-${GITHUB_REF_NAME}.apk"
-          sha256sum "$RUNNER_TEMP/OmniFreq-${GITHUB_REF_NAME}.apk" > "$RUNNER_TEMP/OmniFreq-${GITHUB_REF_NAME}.sha256"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/OmniFreq-v0.1.0.apk"
+          sha256sum "$RUNNER_TEMP/OmniFreq-${GITHUB_REF_NAME}.apk" > "$RUNNER_TEMP/OmniFreq-v0.1.0.sha256"
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
