@@ -50,13 +50,18 @@ Direct Android reception is a separate engineering milestone: it requires Androi
 - The local Windows bridge owns USB access, device drivers and IQ acquisition.
 - The browser receives IQ only from 127.0.0.1:8765; RF samples are not uploaded to Vercel.
 - SoapySDR is the first hardware abstraction. Device families need their own installed driver modules.
-- GNU Radio and decoder integrations follow as separate engine adapters.
+- Browser-side CW Morse decoder for live Kiwi demodulated audio, with adjustable WPM, tone target and detection threshold.
+- GNU Radio and additional decoder integrations follow as separate engine adapters.
 
 ## Verification
 
 ```powershell
 node --check src/live.js
+node --check src/kiwi.js
+node --check src/cw-core.js
+node --check src/cw.js
 node tests/smoke.cjs
+node tests/cw-core.cjs
 python -m py_compile native/omnifreq_service.py native/check-sdr-runtime.py
 ```
 

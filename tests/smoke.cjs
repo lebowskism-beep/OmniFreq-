@@ -29,8 +29,7 @@ const checks=[
  ['Kiwi audio is not mislabeled as raw IQ',html.includes('demodulated audio')&&docs.includes('not raw IQ')],
  ['Kiwi adapter rejects unsupported stereo and ADPCM frames',kiwi.includes('Stereo/IQ audio not supported')&&kiwi.includes('Compressed audio not supported')],
  ['Kiwi S-meter handles both known header layouts',kiwi.includes('getInt16(4,false)/10')&&kiwi.includes('0.1*smeter-127')],
- ['remote stream can be explicitly stopped',kiwi.includes('remote-stop')&&kiwi.includes('disconnect(true)')]
-
+ ['remote stream can be explicitly stopped',kiwi.includes('remote-stop')&&kiwi.includes('disconnect(true)')],
  ['CW decoder core is loaded before the UI controller',html.includes('src/cw-core.js')&&html.includes('src/cw.js')],
  ['CW decoder uses the existing Kiwi audio tap',kiwi.includes('audioAnalyser.connect(audioContext.destination)')&&kiwi.includes('getAnalyser(){return audioAnalyser;}')],
  ['CW decoder requires a live receiver and CW mode',fs.readFileSync('src/cw.js','utf8').includes("mode!=='cw'")&&fs.readFileSync('src/cw.js','utf8').includes('audioReady')],

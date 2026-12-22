@@ -16,9 +16,15 @@ jobs:
         with:
           python-version: '3.12'
       - name: JavaScript syntax
-        run: node --check src/live.js
+        run: |
+          node --check src/live.js
+          node --check src/kiwi.js
+          node --check src/cw-core.js
+          node --check src/cw.js
       - name: Hardware-first contract tests
-        run: node tests/smoke.cjs
+        run: |
+          node tests/smoke.cjs
+          node tests/cw-core.cjs
       - name: Python syntax
         run: python -m py_compile native/omnifreq_service.py native/check-sdr-runtime.py
       - name: HTTP asset smoke test
