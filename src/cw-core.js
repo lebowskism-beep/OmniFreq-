@@ -10,13 +10,25 @@ const MORSE={
 '-...-':'=','.-.-.':'+','.--.-.':'@'
 };
 function decodePattern(pattern){return MORSE[pattern]||'�';}
-function goertzelRatio(samples,sampleRate,target){
- const n=samples.length,omega=2*Math.PI*target/sampleRate,coeff=2*Math.cos(omega);
- let q1=0,q2=0,total=0;
- for(let i=0;i<n;i++){const x=samples[i];total+=x*x;const q0=x+coeff*q1-q2;q2=q1;q1=q0;}
- const power=Math.max(0,q1*q1+q2*q2-coeff*q1*q2);
- const toneRms=Math.sqrt(power)*Math.SQRT2/n,rms=Math.sqrt(total/n);
- return rms>1e-5?Math.min(1,toneRms/rms):0;
+function goertzelRatio(samples,sampleRate,target,tolerance=40){
+ const n=samples.length;
+ if(!n||!Number.isFinite(sampleRate)||sampleRate<=0||!Number.isFinite(target)||target<=0)return 0;
+ let total=0;
+ for(let i=0;i<n;i++)total+=samples[i]*samples[i];
+ const rms=Math.sqrt(total/n);
+ if(rms<=1e-5)return 0;
+ const span=Math.max(0,Math.min(100,Number(tolerance)||0));
+ const step=10;
+ let best=0;
+ for(let frequency=target-span;frequency<=target+span+0.001;frequency+=step){
+  if(frequency<=0||frequency>=sampleRate/2)continue;
+  const omega=2*Math.PI*frequency/sampleRate,coeff=2*Math.cos(omega);
+  let q1=0,q2=0;
+  for(let i=0;i<n;i++){const q0=samples[i]+coeff*q1-q2;q2=q1;q1=q0;}
+  const power=Math.max(0,q1*q1+q2*q2-coeff*q1*q2);
+  best=Math.max(best,Math.sqrt(power)*Math.SQRT2/n);
+ }
+ return Math.min(1,best/rms);
 }
 function createToneGate(threshold){
  let level=Math.max(0.05,Math.min(0.95,Number(threshold)||0.35)),active=false;
