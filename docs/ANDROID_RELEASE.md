@@ -22,3 +22,7 @@ Existing installs signed by earlier ephemeral GitHub Actions debug keys cannot b
 ## Build distinction
 
 The regular Android build workflow remains a debug/test artifact. The signed release workflow is the supported install/update channel.
+
+## First release
+
+The initial signed release is built from the `work/independent-build-2026-12-22` branch and published as `v0.1.0`. Subsequent releases should be triggered by version tags after the bootstrap branch trigger is removed from the workflow.
