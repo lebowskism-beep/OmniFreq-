@@ -62,15 +62,18 @@ jobs:
           try:
               data = base64.b64decode(encoded, validate=True)
           except Exception as exc:
-              raise SystemExit("ANDROID_KEYSTORE_BASE64 is not valid base64; copy the complete contents of ANDROID_KEYSTORE_BASE64.txt") from exc
-          Path(os.environ["RUNNER_TEMP"] + "/omnifreq-upload.jks").write_bytes(data)
+              raise SystemExit("ANDROID_KEYSTORE_BASE64 is not valid base64; use the complete contents of ANDROID_KEYSTORE_BASE64.txt") from exc
+          path = Path(os.environ["RUNNER_TEMP"]) / "omnifreq-upload.jks"
+          path.write_bytes(data)
+          print(f"Decoded keystore: {len(data)} bytes")
           PY
+          keytool -list -storetype JKS -keystore "$RUNNER_TEMP/omnifreq-upload.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/omnifreq-upload.jks" >> "$GITHUB_ENV"
           python - <<'PY'
           from pathlib import Path
+          import os, re
           p = Path("android/app/build.gradle")
           s = p.read_text()
-          import os, re
           s, count = re.subn(r"versionCode\s+\d+", "versionCode " + str(10000 + int(os.environ["GITHUB_RUN_NUMBER"])), s, count=1)
           if count != 1:
               raise SystemExit("Could not safely set Android versionCode")
@@ -79,6 +82,7 @@ jobs:
               signingConfigs {
                   omnifreqRelease {
                       storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))
+                      storeType "JKS"
                       storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
                       keyAlias System.getenv("ANDROID_KEY_ALIAS")
                       keyPassword System.getenv("ANDROID_KEY_PASSWORD")
@@ -96,15 +100,12 @@ jobs:
           PY
 
       - name: Build signed release APK
-        env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           cd android
           ./gradlew assembleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/OmniFreq-v0.1.0.apk"
-          sha256sum "$RUNNER_TEMP/OmniFreq-${GITHUB_REF_NAME}.apk" > "$RUNNER_TEMP/OmniFreq-v0.1.0.sha256"
+          cd "$RUNNER_TEMP"
+          sha256sum OmniFreq-v0.1.0.apk > OmniFreq-v0.1.0.sha256
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
@@ -113,5 +114,5 @@ jobs:
           target_commitish: work/independent-build-2026-12-22
           generate_release_notes: true
           files: |
-            ${{ runner.temp }}/OmniFreq-${{ github.ref_name }}.apk
-            ${{ runner.temp }}/OmniFreq-${{ github.ref_name }}.sha256
+            ${{ runner.temp }}/OmniFreq-v0.1.0.apk
+            ${{ runner.temp }}/OmniFreq-v0.1.0.sha256
