@@ -83,7 +83,7 @@ $('quick-graz-connect').addEventListener('click',()=>{
  const receiver=receivers.find(r=>r.host.toLowerCase()==='websdr.iks.tugraz.at');
  if(receiver){
   window.OmniFreqKiwi.connect(receiver);
-  $('remote-player').scrollIntoView({behavior:'smooth',block:'start'});
+  document.querySelector('.remote-player').scrollIntoView({behavior:'smooth',block:'start'});
  }else{
   state('Looking for the Graz receiver','The directory does not currently list the known Graz host as eligible for direct API access. Showing Graz matches below; choose an available receiver or open its website.','NOT FOUND');
   $('network-directory').scrollIntoView({behavior:'smooth',block:'start'});
