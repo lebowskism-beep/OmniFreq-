@@ -68,4 +68,4 @@ const gate=cwCore.createToneGate(0.35);
 assertCW('tone gate opens above threshold',gate.update(0.4)===true);
 assertCW('tone gate holds through small level fluctuation',gate.update(0.28)===true);
 assertCW('tone gate closes below hysteresis threshold',gate.update(0.2)===false);
-assertCW('high-speed CW uses a 256-sample detection window',fs.readFileSync('src/cw.js','utf8').includes('wpm>=30?256:512'));
+assertCW('high-speed CW uses a 256-sample detection window',fs.readFileSync('src/cw.js','utf8').includes('wpm>=30?256:wpm>=16?512:1024'));
