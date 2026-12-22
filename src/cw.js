@@ -19,6 +19,9 @@ function appendText(ch,all){
 }
 function sample(){
  if(!running)return;
+ const kiwi=window.OmniFreqKiwi;
+ if(!kiwi||!kiwi.connected||!kiwi.audioReady){stop();setState('RECEIVER AUDIO STOPPED','NO AUDIO');return;}
+ if(kiwi.mode!=='cw'||$('remote-mode').value!=='cw'){stop();setState('SELECT CW MODE FIRST','WRONG MODE');return;}
  const a=analyser();
  if(!a){stop();setState('NO AUDIO TAP','UNAVAILABLE');return;}
  a.getFloatTimeDomainData(data);
@@ -34,7 +37,7 @@ function sample(){
 function start(){
  if(running)return;
  if(!window.OmniFreqKiwi||!window.OmniFreqKiwi.connected||!window.OmniFreqKiwi.audioReady){setState('START LIVE RECEIVER AUDIO FIRST','NO AUDIO');return;}
- if(window.OmniFreqKiwi.mode!=='cw'){setState('SELECT CW MODE FIRST','WRONG MODE');return;}
+ if(window.OmniFreqKiwi.mode!=='cw'||$('remote-mode').value!=='cw'){setState('SELECT CW MODE AND APPLY TUNING FIRST','WRONG MODE');return;}
  const a=analyser();if(!a){setState('AUDIO ANALYZER NOT READY','UNAVAILABLE');return;}
  data=new Float32Array(a.fftSize);decoder=window.OmniFreqCWCore.createDecoder({wpm:Number($('cw-wpm').value),onText:appendText});
  running=true;lastSignal=false;lastStatus=0;
